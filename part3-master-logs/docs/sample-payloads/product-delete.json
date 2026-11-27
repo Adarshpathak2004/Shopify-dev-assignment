@@ -1,0 +1,7 @@
+{
+  "_note": "SYNTHETIC. Delete payloads contain only the id.",
+  "topic": "products/delete",
+  "payload": {
+    "id": 8123456789012
+  }
+}

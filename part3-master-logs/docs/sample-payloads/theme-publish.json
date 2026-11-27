@@ -1,0 +1,15 @@
+{
+  "_note": "SYNTHETIC themes/publish payload (trimmed).",
+  "topic": "themes/publish",
+  "payload": {
+    "id": 150000000001,
+    "admin_graphql_api_id": "gid://shopify/OnlineStoreTheme/150000000001",
+    "name": "Dawn - release 12",
+    "role": "main",
+    "created_at": "__NOW__",
+    "updated_at": "__NOW__",
+    "theme_store_id": 887,
+    "previewable": true,
+    "processing": false
+  }
+}

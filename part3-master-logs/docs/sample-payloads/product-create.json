@@ -1,0 +1,26 @@
+{
+  "_note": "SYNTHETIC sample shaped like a Shopify products/create payload (trimmed, no PII). Verify against a real delivery from your dev store.",
+  "topic": "products/create",
+  "payload": {
+    "id": 8123456789012,
+    "admin_graphql_api_id": "gid://shopify/Product/8123456789012",
+    "title": "Demo Linen Shirt",
+    "body_html": "<p>Breathable linen</p>",
+    "vendor": "Acme",
+    "product_type": "Apparel",
+    "handle": "demo-linen-shirt",
+    "status": "draft",
+    "tags": "linen, summer",
+    "published_at": null,
+    "created_at": "__NOW__",
+    "updated_at": "__NOW__",
+    "variants": [
+      {
+        "id": 44000000000001,
+        "price": "49.00",
+        "compare_at_price": null,
+        "sku": "LS-M"
+      }
+    ]
+  }
+}

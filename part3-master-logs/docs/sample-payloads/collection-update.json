@@ -1,0 +1,14 @@
+{
+  "_note": "SYNTHETIC collections/update payload (trimmed).",
+  "topic": "collections/update",
+  "payload": {
+    "id": 4100000000001,
+    "admin_graphql_api_id": "gid://shopify/Collection/4100000000001",
+    "handle": "summer",
+    "title": "Summer Edit",
+    "updated_at": "__NOW__",
+    "body_html": "<p>Light layers</p>",
+    "published_at": "__NOW__",
+    "sort_order": "best-selling"
+  }
+}

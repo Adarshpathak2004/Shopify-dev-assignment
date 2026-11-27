@@ -1,0 +1,58 @@
+flowchart LR
+  subgraph L1["1. Connected Stores & External Sources"]
+    S1["Shopify Store A..N\n(Admin / Apps / Storefront)"]
+    CI["GitHub / GitLab / CI\n(Theme Deployments)"]
+    P2["Custom App / Part 2 API\n(Instrumented Calls)"]
+  end
+
+  subgraph L2["2. Event Ingestion (Stateless HTTP + Poller)"]
+    WH["POST /api/webhooks/shopify\nRaw-body HMAC + Dedupe"]
+    DEP["POST /api/webhooks/deployments\nHMAC X-Hub-Signature-256"]
+    INT["POST /api/internal/audit\nBearer Token"]
+    POLL["Admin GraphQL Events Poller\n(Watermark per store)"]
+    OAUTH["OAuth Install / Callback\nAES-256-GCM Token Encrypt"]
+  end
+
+  subgraph L3["3. Queue / Async Processing"]
+    Q["Durable Queue (jobs table)\n(Prod: BullMQ / SQS / Pub-Sub)"]
+    DLQ["Dead-Letter State\n(Max 5 retries + Backoff + Requeue)"]
+  end
+
+  subgraph L4["4. Processing Service"]
+    NORM["Normalizer & Field Diff\n(Snapshot Compare + Out-of-Order Guard)"]
+    ATTR["Actor Attribution Enricher\n(Subject + Time-Window Match)"]
+    ALRT["High-Risk & Deploy-Window Flagger\n(Optional Slack Alert)"]
+  end
+
+  subgraph L5["5. Central Database (UTC Storage)"]
+    DB[("SQLite Prototype / Postgres Prod\nstores, webhook_deliveries,\nactivities, resource_snapshots,\nshopify_events, actors,\ndashboard_users, user_store_access")]
+  end
+
+  subgraph L6["6. Dashboard & APIs (IST Display)"]
+    API["Tenant-Isolated REST APIs\n/api/activities, /summary, /export, /stream"]
+    UI["Audit Dashboard UI\n(IST · Diff Drawer · SSE · CSV)"]
+  end
+
+  S1 -->|"HTTPS Webhooks\n(products, collections, discounts, themes)"| WH
+  S1 -->|"Admin GraphQL events query"| POLL
+  S1 <-->|"OAuth Auth Code Flow"| OAUTH
+  CI -->|"Signed CI Webhook"| DEP
+  P2 -->|"Audit Record"| INT
+
+  WH -->|"Persist delivery + Fast 200"| Q
+  DEP -->|"Persist delivery + Fast 200"| Q
+  Q -->|"Worker claim"| NORM
+  Q -->|"Exhausted retries"| DLQ
+  DLQ -.->|"Manual requeue"| Q
+
+  NORM --> ATTR
+  POLL -->|"Buffer shopify_events"| ATTR
+  INT --> ALRT
+  ATTR --> ALRT
+  ALRT --> DB
+  OAUTH --> DB
+  NORM <-->|"Read/Write snapshots"| DB
+
+  DB --> API
+  API -->|"JWT + user_store_access"| UI
+

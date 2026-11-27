@@ -1,0 +1,26 @@
+@base = http://localhost:3001
+@token = REPLACE_WITH_API_BEARER_TOKEN
+
+### List (cursor pagination + status filter)
+GET {{base}}/api/products?first=20&status=ACTIVE
+Authorization: Bearer {{token}}
+
+### Next page
+GET {{base}}/api/products?first=20&after=PASTE_endCursor
+Authorization: Bearer {{token}}
+
+### Create
+POST {{base}}/api/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Demo Mug", "description": "Ceramic", "vendor": "Acme", "productType": "Home", "tags": ["demo"], "status": "DRAFT",
+  "variants": [{ "price": "12.00", "sku": "MUG-1", "tracked": true, "inventoryQuantity": 25 }] }
+
+### Update (numeric id or GID both accepted)
+PUT {{base}}/api/products/1234567890
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "ACTIVE", "inventory": [{ "variantId": "9876543210", "quantity": 30, "expectedQuantity": 25 }] }
+

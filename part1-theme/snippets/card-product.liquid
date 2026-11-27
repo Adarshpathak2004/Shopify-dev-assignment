@@ -1,0 +1,45 @@
+{%- comment -%}
+  Product card. Params: product, eager, index, sizes, show_description
+  Shows: image, title, price, compare-at (only if higher), link, material metafield (custom.material).
+{%- endcomment -%}
+{%- liquid
+  assign material = product.metafields.custom.material.value
+  assign first_eager = false
+  if eager and index == 0
+    assign first_eager = true
+  endif
+  assign image = product.featured_media.preview_image | default: product.featured_image
+  assign image_alt = image.alt | default: product.title
+-%}
+<article class="mpl-card mpl-card--product">
+  <a class="mpl-card__link" href="{{ product.url }}">
+    {%- render 'listing-image',
+      image: image,
+      alt: image_alt,
+      sizes: sizes,
+      eager: first_eager,
+      priority: first_eager,
+      placeholder: 'product-1'
+    -%}
+    {%- unless product.available -%}
+      <span class="mpl-card__badge">Sold out</span>
+    {%- endunless -%}
+    <div class="mpl-card__body">
+      <h3 class="mpl-card__title">{{ product.title | escape }}</h3>
+      {%- if material != blank -%}
+        <p class="mpl-card__meta">{{ material | escape }}</p>
+      {%- endif -%}
+      <p class="mpl-card__price">
+        {%- if product.compare_at_price > product.price -%}
+          <span class="visually-hidden">Sale price</span>
+          <span class="mpl-card__price-current">{{ product.price | money }}</span>
+          <span class="visually-hidden">Regular price</span>
+          <s class="mpl-card__price-compare">{{ product.compare_at_price | money }}</s>
+        {%- else -%}
+          <span class="mpl-card__price-current">{{ product.price | money }}</span>
+        {%- endif -%}
+      </p>
+    </div>
+  </a>
+</article>
+

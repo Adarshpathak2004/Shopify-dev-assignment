@@ -1,0 +1,36 @@
+{%- comment -%}
+  Collection card. Params: collection, eager, index, sizes, show_description
+  Shows: image, title, optional description, link, subtitle metafield (custom.subtitle).
+{%- endcomment -%}
+{%- liquid
+  assign subtitle = collection.metafields.custom.subtitle.value
+  assign first_eager = false
+  if eager and index == 0
+    assign first_eager = true
+  endif
+  assign image = collection.featured_image | default: collection.image
+  assign image_alt = image.alt | default: collection.title
+  assign excerpt = collection.description | strip_html | strip | truncate: 120
+-%}
+<article class="mpl-card mpl-card--collection">
+  <a class="mpl-card__link" href="{{ collection.url }}">
+    {%- render 'listing-image',
+      image: image,
+      alt: image_alt,
+      sizes: sizes,
+      eager: first_eager,
+      priority: first_eager,
+      placeholder: 'collection-1'
+    -%}
+    <div class="mpl-card__body">
+      <h3 class="mpl-card__title">{{ collection.title | escape }}</h3>
+      {%- if subtitle != blank -%}
+        <p class="mpl-card__meta">{{ subtitle | escape }}</p>
+      {%- endif -%}
+      {%- if show_description and excerpt != blank -%}
+        <p class="mpl-card__text">{{ excerpt }}</p>
+      {%- endif -%}
+    </div>
+  </a>
+</article>
+

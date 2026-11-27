@@ -1,0 +1,34 @@
+{%- comment -%}
+  Blog article card. Params: article, eager, index, sizes
+  Shows: featured image, title, published date, excerpt, link.
+{%- endcomment -%}
+{%- liquid
+  assign first_eager = false
+  if eager and index == 0
+    assign first_eager = true
+  endif
+  assign image_alt = article.image.alt | default: article.title
+  assign excerpt = article.excerpt_or_content | strip_html | strip | truncate: 140
+-%}
+<article class="mpl-card mpl-card--article">
+  <a class="mpl-card__link" href="{{ article.url }}">
+    {%- render 'listing-image',
+      image: article.image,
+      alt: image_alt,
+      sizes: sizes,
+      eager: first_eager,
+      priority: first_eager,
+      placeholder: 'lifestyle-1'
+    -%}
+    <div class="mpl-card__body">
+      {%- if article.published_at != blank -%}
+        <p class="mpl-card__meta">{{ article.published_at | time_tag: format: 'date' }}</p>
+      {%- endif -%}
+      <h3 class="mpl-card__title">{{ article.title | escape }}</h3>
+      {%- if excerpt != blank -%}
+        <p class="mpl-card__text">{{ excerpt }}</p>
+      {%- endif -%}
+    </div>
+  </a>
+</article>
+

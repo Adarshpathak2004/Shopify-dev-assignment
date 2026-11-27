@@ -1,0 +1,25 @@
+{
+  "_note": "SYNTHETIC. Price and status changed relative to product-create.",
+  "topic": "products/update",
+  "payload": {
+    "id": 8123456789012,
+    "admin_graphql_api_id": "gid://shopify/Product/8123456789012",
+    "title": "Demo Linen Shirt",
+    "body_html": "<p>Breathable linen</p>",
+    "vendor": "Acme",
+    "product_type": "Apparel",
+    "handle": "demo-linen-shirt",
+    "status": "active",
+    "tags": "linen, summer",
+    "published_at": "__NOW__",
+    "updated_at": "__NOW__",
+    "variants": [
+      {
+        "id": 44000000000001,
+        "price": "54.00",
+        "compare_at_price": "64.00",
+        "sku": "LS-M"
+      }
+    ]
+  }
+}

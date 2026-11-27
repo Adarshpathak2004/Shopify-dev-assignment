@@ -1,0 +1,41 @@
+{
+  "sections": {
+    "featured_products": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "products",
+        "product_source": "collection",
+        "product_collection": "frontpage",
+        "heading": "Best sellers",
+        "subheading": "Handpicked for you",
+        "max_items": 8,
+        "items_per_row_desktop": 4,
+        "items_per_row_tablet": 3,
+        "items_per_view_mobile": "1.25",
+        "card_gap": 16,
+        "enable_slider": true,
+        "show_arrows": true,
+        "show_view_all": true,
+        "cta_text": "View all",
+        "eager_first_card": true,
+        "background_color": "#ffffff",
+        "text_color": "#1a1a1a"
+      }
+    },
+    "featured_pages": {
+      "type": "multipurpose-listing",
+      "blocks": {
+        "page_a": { "type": "page", "settings": { "page": "about-us", "description": "" } },
+        "page_b": { "type": "page", "settings": { "page": "contact", "description": "Get in touch" } }
+      },
+      "block_order": ["page_a", "page_b"],
+      "settings": {
+        "content_type": "pages",
+        "heading": "Learn more",
+        "max_items": 6
+      }
+    }
+  },
+  "order": ["featured_products", "featured_pages"]
+}
+

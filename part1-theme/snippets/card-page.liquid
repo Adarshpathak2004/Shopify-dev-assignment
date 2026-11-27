@@ -1,0 +1,37 @@
+{%- comment -%}
+  Page card. Params: page, description, eager, index, sizes, show_description
+  Pages have no native featured image: we read the page metafield custom.featured_image
+  (type: file_reference, image only). If unset, a placeholder is shown.
+{%- endcomment -%}
+{%- liquid
+  assign image = page.metafields.custom.featured_image.value
+  assign image_alt = image.alt | default: page.title
+  assign first_eager = false
+  if eager and index == 0
+    assign first_eager = true
+  endif
+  assign text = description
+  if text == blank
+    assign text = page.metafields.custom.excerpt.value | default: page.content
+  endif
+  assign excerpt = text | strip_html | strip | truncate: 140
+-%}
+<article class="mpl-card mpl-card--page">
+  <a class="mpl-card__link" href="{{ page.url }}">
+    {%- render 'listing-image',
+      image: image,
+      alt: image_alt,
+      sizes: sizes,
+      eager: first_eager,
+      priority: first_eager,
+      placeholder: 'image'
+    -%}
+    <div class="mpl-card__body">
+      <h3 class="mpl-card__title">{{ page.title | escape }}</h3>
+      {%- if show_description and excerpt != blank -%}
+        <p class="mpl-card__text">{{ excerpt }}</p>
+      {%- endif -%}
+    </div>
+  </a>
+</article>
+

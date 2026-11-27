@@ -1,0 +1,11 @@
+{
+  "_note": "SYNTHETIC. Discount webhook payload shape (admin_graphql_api_id, title, status, timestamps) is ASSUMED from the topic reference; verify with a real delivery.",
+  "topic": "discounts/update",
+  "payload": {
+    "admin_graphql_api_id": "gid://shopify/DiscountAutomaticNode/1500000000001",
+    "title": "SUMMER20",
+    "status": "ACTIVE",
+    "created_at": "__NOW__",
+    "updated_at": "__NOW__"
+  }
+}

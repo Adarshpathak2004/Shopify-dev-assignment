@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Logs — Shopify Store Activity &amp; Audit</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Login View -->
+  <section id="login-view" class="login-shell" aria-labelledby="login-heading">
+    <div class="login-card">
+      <div class="brand-mark" aria-hidden="true">ML</div>
+      <h1 id="login-heading">Master Logs</h1>
+      <p class="muted">Centralized Shopify Store Activity &amp; Audit Dashboard (IST · Asia/Kolkata)</p>
+      <form id="login-form" class="stack" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input id="login-email" name="email" type="email" autocomplete="username" required placeholder="admin@demo.example">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </label>
+        <p id="login-error" class="alert alert--error" role="alert" hidden></p>
+        <button id="login-submit" type="submit" class="btn btn--primary">Sign in</button>
+      </form>
+      <p class="login-hint muted">Prototype: run <code>npm run seed</code> to create demo stores, events, and users (<code>admin@demo.example</code> / <code>viewer-alpha@demo.example</code>).</p>
+    </div>
+  </section>
+
+  <!-- Authenticated App View -->
+  <div id="app-view" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="topbar__left">
+        <span class="brand-mark brand-mark--sm" aria-hidden="true">ML</span>
+        <div>
+          <h1 class="topbar__title">Centralized Master Logs</h1>
+          <p class="topbar__sub">All timestamps displayed in <strong>IST (Asia/Kolkata)</strong> · stored in UTC</p>
+        </div>
+      </div>
+      <div class="topbar__right">
+        <button id="live-toggle" type="button" class="btn btn--ghost btn--sm" aria-pressed="false" title="Toggle Server-Sent Events live refresh">
+          <span id="live-dot" class="status-dot" aria-hidden="true"></span>
+          <span id="live-label">Live: Off</span>
+        </button>
+        <button id="export-btn" type="button" class="btn btn--secondary btn--sm" hidden>Export CSV</button>
+        <div class="user-chip" id="user-chip"></div>
+        <button id="logout-btn" type="button" class="btn btn--ghost btn--sm">Sign out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Summary Cards -->
+      <section class="summary-grid" aria-label="Activity summary">
+        <article class="stat-card">
+          <p class="stat-card__label">Total Activities</p>
+          <p class="stat-card__value" id="stat-total">—</p>
+          <p class="stat-card__meta" id="stat-stores">Across accessible stores</p>
+        </article>
+        <article class="stat-card stat-card--warn">
+          <p class="stat-card__label">Unknown Actor</p>
+          <p class="stat-card__value" id="stat-unknown">—</p>
+          <p class="stat-card__meta">Webhooks without user identity</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-card__label">Top Category</p>
+          <p class="stat-card__value stat-card__value--sm" id="stat-top-category">—</p>
+          <p class="stat-card__meta" id="stat-top-action">—</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-card__label">Last 24 Hours (Hourly)</p>
+          <div id="stat-sparkline" class="sparkline" role="img" aria-label="Hourly activity counts for the last 24 hours"></div>
+          <p class="stat-card__meta" id="stat-24h-total">—</p>
+        </article>
+      </section>
+
+      <!-- Filters -->
+      <section class="panel filters-panel" aria-label="Filter activities">
+        <form id="filter-form" class="filters-grid">
+          <label class="field">
+            <span>Store</span>
+            <select id="f-store" name="store_id">
+              <option value="">All accessible stores</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>From (IST)</span>
+            <input id="f-from" name="from" type="datetime-local">
+          </label>
+          <label class="field">
+            <span>To (IST)</span>
+            <input id="f-to" name="to" type="datetime-local">
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="f-category" name="category">
+              <option value="">All categories</option>
+              <option value="products">Products</option>
+              <option value="collections">Collections</option>
+              <option value="discounts">Discounts</option>
+              <option value="themes_code">Themes &amp; code</option>
+              <option value="pages">Pages</option>
+              <option value="blogs_articles">Blogs &amp; articles</option>
+              <option value="apps">Apps</option>
+              <option value="navigation">Navigation</option>
+              <option value="store_settings">Store settings</option>
+              <option value="staff_access">Staff &amp; access</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Action</span>
+            <select id="f-action" name="action">
+              <option value="">All actions</option>
+              <option value="create">Create</option>
+              <option value="update">Update</option>
+              <option value="delete">Delete</option>
+              <option value="publish">Publish</option>
+              <option value="deploy">Deploy</option>
+              <option value="uninstall">Uninstall</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Actor Type</span>
+            <select id="f-actor" name="actor_type">
+              <option value="">All actor types</option>
+              <option value="unknown">Unknown</option>
+              <option value="staff_or_collaborator (unnamed)">Staff / collaborator (unnamed)</option>
+              <option value="staff">Staff</option>
+              <option value="collaborator">Collaborator</option>
+              <option value="app">App</option>
+              <option value="api_integration">API integration</option>
+              <option value="deployment_system">Deployment system</option>
+              <option value="system">System</option>
+            </select>
+          </label>
+          <label class="field field--wide">
+            <span>Search (resource name, ID, description)</span>
+            <input id="f-q" name="q" type="search" placeholder="e.g. Organic Cotton Tee, 9001, publish…">
+          </label>
+          <div class="filters-actions">
+            <button type="submit" class="btn btn--primary btn--sm">Apply</button>
+            <button id="reset-filters" type="button" class="btn btn--ghost btn--sm">Reset</button>
+            <button id="refresh-btn" type="button" class="btn btn--ghost btn--sm">Refresh</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Status banner -->
+      <p id="status-banner" class="alert alert--error" role="alert" hidden></p>
+
+      <!-- Activities Table -->
+      <section class="panel table-panel" aria-label="Activity log">
+        <div class="table-wrap">
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th scope="col">Store</th>
+                <th scope="col">Activity &amp; Resource</th>
+                <th scope="col">Actor &amp; Type</th>
+                <th scope="col">Category &amp; Action</th>
+                <th scope="col">Timestamp (IST)</th>
+                <th scope="col">Source / Surface</th>
+              </tr>
+            </thead>
+            <tbody id="activities-body">
+              <tr><td colspan="6" class="empty-cell">Loading activities…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="pagination">
+          <span id="page-info" class="muted">Page 1</span>
+          <div class="pagination__btns">
+            <button id="prev-page" type="button" class="btn btn--ghost btn--sm" disabled>← Newer</button>
+            <button id="next-page" type="button" class="btn btn--ghost btn--sm" disabled>Older →</button>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="detail-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <header class="drawer__header">
+      <div>
+        <p class="drawer__eyebrow" id="drawer-eyebrow">Activity Detail</p>
+        <h2 id="drawer-title" class="drawer__title">—</h2>
+      </div>
+      <button id="drawer-close" type="button" class="btn btn--ghost btn--sm" aria-label="Close detail drawer">✕ Close</button>
+    </header>
+    <div id="drawer-body" class="drawer__body"></div>
+  </aside>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
+

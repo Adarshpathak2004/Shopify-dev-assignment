@@ -1,0 +1,34 @@
+{
+  "info": {
+    "name": "Shopify Product API (Part 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set the environment variables baseUrl and apiToken (API_BEARER_TOKEN). Webhook requests need a valid HMAC; use scripts/send-test-webhook.js instead of Postman for that."
+  },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{apiToken}}", "type": "string" }] },
+  "item": [
+    { "name": "Health", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "List products (first page)", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/products?first=20&status=ACTIVE", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{ "key": "first", "value": "20" }, { "key": "status", "value": "ACTIVE" }] } } },
+    { "name": "List products (next page)", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/products?first=20&after={{endCursor}}", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{ "key": "first", "value": "20" }, { "key": "after", "value": "{{endCursor}}" }] } },
+      "event": [{ "listen": "test", "script": { "exec": ["const j = pm.response.json(); if (j.pageInfo) pm.environment.set('endCursor', j.pageInfo.endCursor);"] } }] },
+    { "name": "Search products (filters)", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/products?q=shirt&vendor=Acme&tag=summer&status=DRAFT", "host": ["{{baseUrl}}"], "path": ["api", "products"], "query": [{ "key": "q", "value": "shirt" }, { "key": "vendor", "value": "Acme" }, { "key": "tag", "value": "summer" }, { "key": "status", "value": "DRAFT" }] } } },
+    { "name": "Get product", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}" } },
+    { "name": "Create product (with options + inventory)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": "{{baseUrl}}/api/products",
+      "body": { "mode": "raw", "raw": "{\n  \"title\": \"Demo T-Shirt\",\n  \"description\": \"Soft cotton tee\",\n  \"vendor\": \"Acme\",\n  \"productType\": \"Apparel\",\n  \"tags\": [\"demo\", \"summer\"],\n  \"status\": \"DRAFT\",\n  \"options\": [{ \"name\": \"Size\", \"values\": [\"S\", \"M\"] }],\n  \"variants\": [\n    { \"options\": [\"S\"], \"sku\": \"TS-S\", \"price\": \"19.99\", \"compareAtPrice\": \"24.99\", \"tracked\": true, \"inventoryQuantity\": 10 },\n    { \"options\": [\"M\"], \"sku\": \"TS-M\", \"price\": \"19.99\", \"tracked\": true, \"inventoryQuantity\": 5 }\n  ]\n}" } },
+      "event": [{ "listen": "test", "script": { "exec": ["const j = pm.response.json(); if (j.data) pm.environment.set('productId', j.data.numericId);"] } }] },
+    { "name": "Update product (fields + price)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": "{{baseUrl}}/api/products/{{productId}}",
+      "body": { "mode": "raw", "raw": "{\n  \"title\": \"Demo T-Shirt v2\",\n  \"status\": \"ACTIVE\",\n  \"variants\": [{ \"id\": \"{{variantId}}\", \"price\": \"21.50\" }]\n}" } } },
+    { "name": "Update inventory (set, compare-and-swap)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": "{{baseUrl}}/api/products/{{productId}}",
+      "body": { "mode": "raw", "raw": "{\n  \"inventory\": [{ \"variantId\": \"{{variantId}}\", \"quantity\": 40, \"expectedQuantity\": 10 }]\n}" } } },
+    { "name": "Update inventory (adjust delta)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+      "url": "{{baseUrl}}/api/products/{{productId}}",
+      "body": { "mode": "raw", "raw": "{\n  \"inventory\": [{ \"variantId\": \"{{variantId}}\", \"delta\": -3 }]\n}" } } },
+    { "name": "Unauthenticated (expect 401)", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/products" } },
+    { "name": "Webhook with bad HMAC (expect 401)", "request": { "auth": { "type": "noauth" }, "method": "POST",
+      "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Shopify-Topic", "value": "products/update" }, { "key": "X-Shopify-Shop-Domain", "value": "{{shopDomain}}" }, { "key": "X-Shopify-Webhook-Id", "value": "pm-1" }, { "key": "X-Shopify-Hmac-Sha256", "value": "invalid" }],
+      "url": "{{baseUrl}}/api/webhooks/products-update", "body": { "mode": "raw", "raw": "{\"id\":1,\"updated_at\":\"2026-11-27T00:00:00Z\"}" } } }
+  ]
+}
+

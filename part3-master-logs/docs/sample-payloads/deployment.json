@@ -1,0 +1,17 @@
+{
+  "_note": "SYNTHETIC GitHub-Actions-style deployment event. Signed with X-Hub-Signature-256. Add \"simulated\": true for demo data.",
+  "kind": "deployment",
+  "payload": {
+    "repo": "acme/shopify-theme",
+    "branch": "main",
+    "commit_sha": "3f2a9c1d8e7b6a5f4c3d2e1f0a9b8c7d6e5f4a3b",
+    "author": "Jane Developer",
+    "author_login": "jane-dev",
+    "message": "Fix header spacing on mobile",
+    "target_store": "__SHOP__",
+    "theme_id": 150000000001,
+    "theme_name": "Dawn - release 12",
+    "deployed_at": "__NOW__",
+    "simulated": true
+  }
+}

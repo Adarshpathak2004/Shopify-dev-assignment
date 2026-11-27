@@ -1,0 +1,10 @@
+{
+  "_note": "SYNTHETIC. Real payload is the shop object; we only use the topic. Redacted.",
+  "topic": "app/uninstalled",
+  "payload": {
+    "id": 1,
+    "domain": "__SHOP__",
+    "myshopify_domain": "__SHOP__",
+    "name": "[REDACTED]"
+  }
+}

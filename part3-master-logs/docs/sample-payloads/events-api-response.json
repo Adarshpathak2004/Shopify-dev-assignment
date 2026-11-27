@@ -1,0 +1,35 @@
+{
+  "_note": "SYNTHETIC shape of the Admin GraphQL events query result used by the poller (fields: id, createdAt, message, appTitle, attributeToApp, attributeToUser, BasicEvent{action, subjectId, subjectType}). Verify against your store.",
+  "data": {
+    "events": {
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+      },
+      "nodes": [
+        {
+          "id": "gid://shopify/BasicEvent/1",
+          "createdAt": "2026-11-27T10:15:02Z",
+          "message": "<a>Demo Linen Shirt</a> was updated",
+          "appTitle": null,
+          "attributeToApp": false,
+          "attributeToUser": true,
+          "action": "update",
+          "subjectId": "gid://shopify/Product/8123456789012",
+          "subjectType": "PRODUCT"
+        },
+        {
+          "id": "gid://shopify/BasicEvent/2",
+          "createdAt": "2026-11-27T10:20:00Z",
+          "message": "Page \"About\" was updated",
+          "appTitle": "Bulk Editor App",
+          "attributeToApp": true,
+          "attributeToUser": false,
+          "action": "update",
+          "subjectId": "gid://shopify/OnlineStorePage/99",
+          "subjectType": "PAGE"
+        }
+      ]
+    }
+  }
+}

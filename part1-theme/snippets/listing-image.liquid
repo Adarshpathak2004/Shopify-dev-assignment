@@ -1,0 +1,33 @@
+{%- comment -%}
+  Responsive image with placeholder fallback.
+  Params: image, alt, sizes, eager (bool), priority (bool), placeholder (placeholder_svg_tag name), ratio (css class suffix)
+{%- endcomment -%}
+{%- liquid
+  assign loading = 'lazy'
+  assign fetch = nil
+  if eager
+    assign loading = 'eager'
+  endif
+  if priority
+    assign fetch = 'high'
+  endif
+  assign placeholder_name = placeholder | default: 'image'
+-%}
+<div class="mpl-media">
+  {%- if image != blank -%}
+    {{
+      image
+      | image_url: width: 900
+      | image_tag:
+        widths: '240, 360, 480, 720, 900',
+        sizes: sizes,
+        loading: loading,
+        fetchpriority: fetch,
+        alt: alt,
+        class: 'mpl-media__img'
+    }}
+  {%- else -%}
+    {{ placeholder_name | placeholder_svg_tag: 'mpl-media__placeholder' }}
+  {%- endif -%}
+</div>
+
